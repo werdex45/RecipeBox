@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ReceptBox"
+rootProject.name = "RecipeBox"
 include(":app")

@@ -1,4 +1,4 @@
-package com.example.receptbox.Domain.model
+package ru.werdex.recipebox.domain.model
 
 data class Ingredient(
     val id: Int,

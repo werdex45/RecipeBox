@@ -1,4 +1,4 @@
-package com.example.receptbox.ui.theme
+package ru.werdex.recipebox.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

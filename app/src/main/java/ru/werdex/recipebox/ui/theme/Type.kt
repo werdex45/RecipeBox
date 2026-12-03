@@ -1,4 +1,4 @@
-package com.example.receptbox.ui.theme
+package ru.werdex.recipebox.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

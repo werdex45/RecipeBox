@@ -1,4 +1,4 @@
-package com.example.receptbox
+package ru.werdex.recipebox
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,16 +11,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.receptbox.ui.theme.ReceptBoxTheme
+import ru.werdex.recipebox.ui.theme.RecipeBoxTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.activity.ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ReceptBoxTheme {
+            _root_ide_package_.ru.werdex.recipebox.ui.theme.RecipeBoxTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
+                    _root_ide_package_.ru.werdex.recipebox.Greeting(
                         name = "Android",
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -41,7 +41,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    ReceptBoxTheme {
-        Greeting("Android")
+    _root_ide_package_.ru.werdex.recipebox.ui.theme.RecipeBoxTheme {
+        _root_ide_package_.ru.werdex.recipebox.Greeting("Android")
     }
 }

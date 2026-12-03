@@ -1,4 +1,4 @@
-package com.example.receptbox.Domain.model
+package ru.werdex.recipebox.domain.model
 
 data class Recipe(
     val id: Int,
@@ -7,6 +7,6 @@ data class Recipe(
     val imageUrl: String?,
     val cookingTime: Int,
     val servings: Int,
-    val ingredients: List<Ingredient>,
+    val ingredients: List<ru.werdex.recipebox.domain.model.Ingredient>,
     val instructions: List<String>
 )

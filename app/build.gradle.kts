@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.receptbox"
+    namespace = "ru.werdex.recipebox"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.receptbox"
+        applicationId = "ru.werdex.recipebox"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

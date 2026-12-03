@@ -1,4 +1,4 @@
-package com.example.receptbox
+package ru.werdex.recipebox
 
 import org.junit.Test
 
