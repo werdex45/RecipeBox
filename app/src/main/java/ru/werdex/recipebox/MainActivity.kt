@@ -13,14 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ru.werdex.recipebox.ui.theme.RecipeBoxTheme
 
-class MainActivity : androidx.activity.ComponentActivity() {
+
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
         setContent {
-            _root_ide_package_.ru.werdex.recipebox.ui.theme.RecipeBoxTheme {
+            RecipeBoxTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    _root_ide_package_.ru.werdex.recipebox.Greeting(
+                    Greeting(
                         name = "Android",
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -41,7 +43,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    _root_ide_package_.ru.werdex.recipebox.ui.theme.RecipeBoxTheme {
-        _root_ide_package_.ru.werdex.recipebox.Greeting("Android")
+    RecipeBoxTheme {
+        Greeting("Android")
     }
 }

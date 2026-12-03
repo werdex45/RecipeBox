@@ -7,6 +7,8 @@ data class Recipe(
     val imageUrl: String?,
     val cookingTime: Int,
     val servings: Int,
-    val ingredients: List<ru.werdex.recipebox.domain.model.Ingredient>,
-    val instructions: List<String>
+    val mealTypes: List<MealType>,
+    val freeFrom: List<Allergen>,
+    val ingredients: List<RecipeIngredient>,
+    val steps: List<CookingStep>
 )

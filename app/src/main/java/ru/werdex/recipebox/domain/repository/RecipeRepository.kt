@@ -1,0 +1,12 @@
+package ru.werdex.recipebox.domain.repository
+
+import ru.werdex.recipebox.domain.model.Recipe
+import ru.werdex.recipebox.domain.model.RecipeFilters
+import ru.werdex.recipebox.domain.model.RecipeListItem
+
+interface RecipeRepository {
+
+    suspend fun searchRecipes(filters: RecipeFilters): List<RecipeListItem>
+
+    suspend fun getRecipeById(id: Int): Recipe?
+}
