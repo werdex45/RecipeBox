@@ -20,26 +20,12 @@ import ru.werdex.recipebox.data.local.AppDatabase
 import ru.werdex.recipebox.data.local.RecipeImporter
 import ru.werdex.recipebox.domain.model.Allergen
 import ru.werdex.recipebox.domain.model.RecipeFilters
-
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 class MainActivity : ComponentActivity() {
     private val notificationPermission = { }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        lifecycleScope.launch {
-            try {
-                Log.d("RecipeTest", "assets: ${assets.list("")?.toList()}")
-                val container = (application as RecipeBoxApp).container
-                container.prepareData { Log.d("RecipeTest", "Загружено: $it") }
-
-                val items = container.searchRecipes(
-                    RecipeFilters(query = "курица", allergens = setOf(Allergen.GLUTEN), maxCookingTime = 60)
-                )
-                Log.d("RecipeTest", "Найдено: ${items.size}")
-                items.take(3).forEach { Log.d("RecipeTest", "Список: ${it.title}, ${it.cookingTime} мин") }
-            } catch (e: Throwable) {
-                Log.e("RecipeTest", "ОШИБКА: ${e::class.java.name}: ${e.message}", e)
-            }
-        }
 
         enableEdgeToEdge()
         setContent {
