@@ -8,7 +8,11 @@ import ru.werdex.recipebox.domain.model.RecipeListItem
 
 interface RecipeRepository {
 
-    suspend fun searchRecipes(filters: RecipeFilters): List<RecipeListItem>
+    suspend fun searchRecipes(
+        filters: RecipeFilters,
+        offset: Int = 0,
+        limit: Int = 30
+    ): List<RecipeListItem>
 
     suspend fun getRecipeById(id: Int): Recipe?
 
