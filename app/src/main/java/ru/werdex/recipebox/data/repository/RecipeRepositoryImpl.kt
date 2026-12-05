@@ -1,46 +1,135 @@
 package ru.werdex.recipebox.data.repository
 
-import ru.werdex.recipebox.data.mapper.toDomain
-import ru.werdex.recipebox.data.mapper.toListItem
-import ru.werdex.recipebox.data.remote.SpoonacularApi
+import androidx.sqlite.db.SimpleSQLiteQuery
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import ru.werdex.recipebox.data.local.RecipeDao
+import ru.werdex.recipebox.data.local.RecipeEntity
+import ru.werdex.recipebox.data.local.RecipeListRow
+import ru.werdex.recipebox.data.local.StoredIngredient
+import ru.werdex.recipebox.data.local.StoredStep
 import ru.werdex.recipebox.domain.model.Allergen
+import ru.werdex.recipebox.domain.model.CookingStep
+import ru.werdex.recipebox.domain.model.Ingredient
 import ru.werdex.recipebox.domain.model.MealType
 import ru.werdex.recipebox.domain.model.Recipe
 import ru.werdex.recipebox.domain.model.RecipeFilters
+import ru.werdex.recipebox.domain.model.RecipeIngredient
 import ru.werdex.recipebox.domain.model.RecipeListItem
 import ru.werdex.recipebox.domain.repository.RecipeRepository
 
 class RecipeRepositoryImpl(
-    private val api: SpoonacularApi
+    private val dao: RecipeDao
 ) : RecipeRepository {
 
+    private val gson = Gson()
+
     override suspend fun searchRecipes(filters: RecipeFilters): List<RecipeListItem> {
-        val response = api.searchRecipes(
-            query = filters.query.trim().ifEmpty { null },
-            intolerances = filters.allergens
-                .map { it.toApiValue() }
-                .joinToString(",")
-                .ifEmpty { null },
-            includeIngredients = filters.includeIngredients
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .joinToString(",")
-                .ifEmpty { null },
-            type = filters.mealType?.toApiValue(),
-            maxReadyTime = filters.maxCookingTime
-        )
-        return response.results.map { it.toListItem() }
+        val conditions = mutableListOf<String>()
+        val args = mutableListOf<Any>()
+
+        val query = searchStem(filters.query)
+        if (query.isNotEmpty()) {
+            conditions.add("titleSearch LIKE ?")
+            args.add("%$query%")
+        }
+        for (allergen in filters.allergens) {
+            conditions.add("allergens NOT LIKE ?")
+            args.add("%,${allergen.name},%")
+        }
+        for (ingredient in filters.includeIngredients) {
+            val stem = searchStem(ingredient)
+            if (stem.isNotEmpty()) {
+                conditions.add("ingredientsSearch LIKE ?")
+                args.add("%$stem%")
+            }
+        }
+        filters.mealType?.let {
+            conditions.add("mealTypes LIKE ?")
+            args.add("%,${it.name},%")
+        }
+        filters.maxCookingTime?.let {
+            conditions.add("cookingTime <= ?")
+            args.add(it)
+        }
+
+        val where = if (conditions.isEmpty()) "" else " WHERE " + conditions.joinToString(" AND ")
+        val sql = "SELECT id, title, imageUrl, cookingTime, servings, mealTypes " +
+                "FROM recipes$where ORDER BY id LIMIT $SEARCH_LIMIT"
+
+        return dao.search(SimpleSQLiteQuery(sql, args.toTypedArray())).map { it.toListItem() }
     }
 
     override suspend fun getRecipeById(id: Int): Recipe? {
-        return api.getRecipeById(id).toDomain()
+        return dao.getById(id)?.toRecipe()
     }
-}
 
-private fun Allergen.toApiValue(): String {
-    return name.lowercase().replace('_', ' ')
-}
+    private fun RecipeListRow.toListItem(): RecipeListItem {
+        return RecipeListItem(
+            id = id,
+            title = title,
+            imageUrl = imageUrl,
+            cookingTime = cookingTime,
+            servings = servings,
+            mealTypes = parseMealTypes(mealTypes)
+        )
+    }
 
-private fun MealType.toApiValue(): String {
-    return name.lowercase().replace('_', ' ')
+    private fun RecipeEntity.toRecipe(): Recipe {
+        val ingredientList: List<StoredIngredient> = gson.fromJson(
+            ingredientsJson,
+            object : TypeToken<List<StoredIngredient>>() {}.type
+        ) ?: emptyList()
+        val stepList: List<StoredStep> = gson.fromJson(
+            stepsJson,
+            object : TypeToken<List<StoredStep>>() {}.type
+        ) ?: emptyList()
+
+        return Recipe(
+            id = id,
+            title = title,
+            description = description,
+            imageUrl = imageUrl,
+            cookingTime = cookingTime,
+            servings = servings,
+            servingsEstimated = servingsEstimated,
+            mealTypes = parseMealTypes(mealTypes),
+            allergens = parseAllergens(allergens),
+            ingredients = ingredientList.map {
+                RecipeIngredient(
+                    ingredient = Ingredient(id = it.ingredientId, name = it.name),
+                    amount = it.amount,
+                    unit = it.unit
+                )
+            },
+            steps = stepList.map {
+                CookingStep(
+                    number = it.number,
+                    description = it.description,
+                    timerSeconds = it.timerSeconds
+                )
+            }
+        )
+    }
+
+    private fun parseMealTypes(csv: String): List<MealType> {
+        return csv.split(",")
+            .filter { it.isNotBlank() }
+            .mapNotNull { name -> MealType.entries.firstOrNull { it.name == name } }
+    }
+
+    private fun parseAllergens(csv: String): List<Allergen> {
+        return csv.split(",")
+            .filter { it.isNotBlank() }
+            .mapNotNull { name -> Allergen.entries.firstOrNull { it.name == name } }
+    }
+
+    private fun searchStem(text: String): String {
+        val normalized = text.trim().lowercase().replace('ё', 'е')
+        return if (normalized.length >= 6) normalized.dropLast(2) else normalized
+    }
+
+    private companion object {
+        const val SEARCH_LIMIT = 50
+    }
 }

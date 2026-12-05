@@ -1,14 +1,13 @@
 package ru.werdex.recipebox.domain.util
 
-private val countableUnits = setOf(
-    "", "large", "medium", "small", "piece", "pieces",
-    "clove", "cloves", "bunch", "bunches", "slice", "slices", "can", "cans"
-)
+const val UNIT_TO_TASTE = "по вкусу"
+
+private val countableUnits = setOf("", "шт.", "зубч.", "пучок", "ломт.", "банка")
 
 fun roundAmount(amount: Double, unit: String): Double {
     val u = unit.lowercase().trim()
     return when {
-        u == "g" || u == "ml" -> {
+        u == "г" || u == "мл" -> {
             if (amount < 10) {
                 Math.round(amount * 10) / 10.0
             } else {
