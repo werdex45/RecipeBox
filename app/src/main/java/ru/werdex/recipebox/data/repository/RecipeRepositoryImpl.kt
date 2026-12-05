@@ -27,7 +27,11 @@ class RecipeRepositoryImpl(
 
     private val gson = Gson()
 
-    override suspend fun searchRecipes(filters: RecipeFilters): List<RecipeListItem> {
+    override suspend fun searchRecipes(
+        filters: RecipeFilters,
+        offset: Int,
+        limit: Int
+    ): List<RecipeListItem> {
         val conditions = mutableListOf<String>()
         val args = mutableListOf<Any>()
 
@@ -57,7 +61,8 @@ class RecipeRepositoryImpl(
 
         val where = if (conditions.isEmpty()) "" else " WHERE " + conditions.joinToString(" AND ")
         val sql = "SELECT id, title, imageUrl, cookingTime, servings, mealTypes " +
-                "FROM recipes$where ORDER BY id LIMIT $SEARCH_LIMIT"
+                "FROM recipes$where ORDER BY id " +
+                "LIMIT ${limit.coerceIn(1, 100)} OFFSET ${offset.coerceAtLeast(0)}"
 
         return dao.search(SimpleSQLiteQuery(sql, args.toTypedArray())).map { it.toListItem() }
     }

@@ -11,10 +11,16 @@ class SearchRecipesUseCase(
     private val settings: SettingsRepository
 ) {
 
-    suspend operator fun invoke(filters: RecipeFilters = RecipeFilters()): List<RecipeListItem> {
+    suspend operator fun invoke(
+        filters: RecipeFilters = RecipeFilters(),
+        offset: Int = 0,
+        limit: Int = 30
+    ): List<RecipeListItem> {
         val savedAllergens = settings.observeAllergens().first()
         return repository.searchRecipes(
-            filters.copy(allergens = filters.allergens + savedAllergens)
+            filters.copy(allergens = filters.allergens + savedAllergens),
+            offset,
+            limit
         )
     }
 }
