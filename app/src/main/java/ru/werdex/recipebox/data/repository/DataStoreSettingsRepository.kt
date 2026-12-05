@@ -1,0 +1,45 @@
+package ru.werdex.recipebox.data.repository
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import ru.werdex.recipebox.domain.model.Allergen
+import ru.werdex.recipebox.domain.repository.SettingsRepository
+
+private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+
+class DataStoreSettingsRepository(
+    context: Context
+) : SettingsRepository {
+
+    private val dataStore = context.applicationContext.settingsDataStore
+
+    private val allergensKey = stringSetPreferencesKey("allergens")
+    private val onboardingKey = booleanPreferencesKey("onboarding_done")
+
+    override fun observeAllergens(): Flow<Set<Allergen>> {
+        return dataStore.data.map { prefs ->
+            prefs[allergensKey].orEmpty()
+                .mapNotNull { name -> Allergen.entries.firstOrNull { it.name == name } }
+                .toSet()
+        }
+    }
+
+    override suspend fun setAllergens(allergens: Set<Allergen>) {
+        dataStore.edit { prefs ->
+            prefs[allergensKey] = allergens.map { it.name }.toSet()
+        }
+    }
+
+    override fun observeOnboardingDone(): Flow<Boolean> {
+        return dataStore.data.map { prefs -> prefs[onboardingKey] ?: false }
+    }
+
+    override suspend fun setOnboardingDone() {
+        dataStore.edit { prefs -> prefs[onboardingKey] = true }
+    }
+}
