@@ -26,39 +26,6 @@ class MainActivity : ComponentActivity() {
     private val notificationPermission = { }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        lifecycleScope.launch {
-            try {
-                val container = (application as RecipeBoxApp).container
-                container.prepareData { Log.d("RecipeTest", "Загружено: $it") }
-                val pantry = container.pantryRepository
-
-                pantry.clear()
-                listOf("картошка", "помидор", "говядина", "лук репчатый", "сметана")
-                    .forEach { pantry.add(it) }
-
-                val first = System.currentTimeMillis()
-                container.findByPantry()
-                Log.d("RecipeTest", "Первый вызов: ${System.currentTimeMillis() - first} мс")
-
-                val start = System.currentTimeMillis()
-                val result = container.findByPantry()
-                Log.d(
-                    "RecipeTest",
-                    "Второй вызов: ${System.currentTimeMillis() - start} мс, найдено ${result.size}"
-                )
-
-                result.take(5).forEach {
-                    Log.d(
-                        "RecipeTest",
-                        "${it.recipe.title}: совпало ${it.matchedCount}, не хватает ${it.missing}"
-                    )
-                }
-
-                pantry.clear()
-            } catch (e: Throwable) {
-                Log.e("RecipeTest", "ОШИБКА: ${e::class.java.name}: ${e.message}", e)
-            }
-        }
 
         enableEdgeToEdge()
         setContent {
