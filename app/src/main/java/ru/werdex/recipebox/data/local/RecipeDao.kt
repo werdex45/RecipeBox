@@ -23,4 +23,7 @@ interface RecipeDao {
     suspend fun deleteAll()
     @RawQuery
     suspend fun search(query: SupportSQLiteQuery): List<RecipeListRow>
+
+    @RawQuery
+    suspend fun searchPantry(query: SupportSQLiteQuery): List<RecipePantryRow>
 }
