@@ -98,7 +98,7 @@ class RecipeImporter(
 
     private fun toEntity(json: RecipeJson): RecipeEntity? {
         val id = json.id ?: return null
-        val title = json.title?.trim().orEmpty()
+        val title = balanceQuotes(json.title?.trim().orEmpty())
         if (title.isEmpty()) return null
 
         val ingredients = json.ingredients.orEmpty().mapNotNull { toStoredIngredient(it) }
@@ -215,13 +215,22 @@ class RecipeImporter(
         return values.distinct().joinToString(separator = ",", prefix = ",", postfix = ",")
     }
 
+    private fun balanceQuotes(text: String): String {
+        var result = text
+        if (result.count { it == '"' } % 2 == 1) result += "\""
+        val open = result.count { it == '«' }
+        val close = result.count { it == '»' }
+        if (open > close) result += "»".repeat(open - close)
+        return result
+    }
+
     private fun normalize(text: String): String {
         return text.lowercase().replace('ё', 'е')
     }
 
     private companion object {
         const val ASSET_NAME = "recipes.bin"
-        const val DONE_KEY = "recipes_v3_done"
+        const val DONE_KEY = "recipes_v5_done"
         const val BATCH_SIZE = 500
 
         val SENTENCE_START = Regex("([.!?])(\\s+)(\\p{L})")

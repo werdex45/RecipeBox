@@ -12,7 +12,11 @@ import ru.werdex.recipebox.domain.repository.TimerRepository
 import ru.werdex.recipebox.domain.usecase.GetRecipeByIdUseCase
 import ru.werdex.recipebox.domain.usecase.ScaleRecipeUseCase
 import ru.werdex.recipebox.domain.usecase.SearchRecipesUseCase
-
+import ru.werdex.recipebox.data.repository.FavoritesRepositoryImpl
+import ru.werdex.recipebox.domain.repository.FavoritesRepository
+import ru.werdex.recipebox.data.repository.PantryRepositoryImpl
+import ru.werdex.recipebox.domain.repository.PantryRepository
+import ru.werdex.recipebox.domain.usecase.FindRecipesByPantryUseCase
 class AppContainer(private val context: Context) {
 
     private val database: AppDatabase = AppDatabase.create(context)
@@ -22,8 +26,11 @@ class AppContainer(private val context: Context) {
 
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context)
     val timerRepository: TimerRepository = TimerRepositoryImpl(context)
+    val favoritesRepository: FavoritesRepository = FavoritesRepositoryImpl(database.favoriteDao())
+    val pantryRepository: PantryRepository = PantryRepositoryImpl(database.pantryDao())
 
     val searchRecipes = SearchRecipesUseCase(recipeRepository, settingsRepository)
+    val findByPantry = FindRecipesByPantryUseCase(recipeRepository, pantryRepository, settingsRepository)
     val getRecipeById = GetRecipeByIdUseCase(recipeRepository)
     val scaleRecipe = ScaleRecipeUseCase()
 

@@ -20,22 +20,41 @@ import ru.werdex.recipebox.data.local.AppDatabase
 import ru.werdex.recipebox.data.local.RecipeImporter
 import ru.werdex.recipebox.domain.model.Allergen
 import ru.werdex.recipebox.domain.model.RecipeFilters
-
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 class MainActivity : ComponentActivity() {
     private val notificationPermission = { }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
             try {
-                Log.d("RecipeTest", "assets: ${assets.list("")?.toList()}")
                 val container = (application as RecipeBoxApp).container
                 container.prepareData { Log.d("RecipeTest", "Загружено: $it") }
+                val pantry = container.pantryRepository
 
-                val items = container.searchRecipes(
-                    RecipeFilters(query = "курица", allergens = setOf(Allergen.GLUTEN), maxCookingTime = 60)
+                pantry.clear()
+                listOf("картошка", "помидор", "говядина", "лук репчатый", "сметана")
+                    .forEach { pantry.add(it) }
+
+                val first = System.currentTimeMillis()
+                container.findByPantry()
+                Log.d("RecipeTest", "Первый вызов: ${System.currentTimeMillis() - first} мс")
+
+                val start = System.currentTimeMillis()
+                val result = container.findByPantry()
+                Log.d(
+                    "RecipeTest",
+                    "Второй вызов: ${System.currentTimeMillis() - start} мс, найдено ${result.size}"
                 )
-                Log.d("RecipeTest", "Найдено: ${items.size}")
-                items.take(3).forEach { Log.d("RecipeTest", "Список: ${it.title}, ${it.cookingTime} мин") }
+
+                result.take(5).forEach {
+                    Log.d(
+                        "RecipeTest",
+                        "${it.recipe.title}: совпало ${it.matchedCount}, не хватает ${it.missing}"
+                    )
+                }
+
+                pantry.clear()
             } catch (e: Throwable) {
                 Log.e("RecipeTest", "ОШИБКА: ${e::class.java.name}: ${e.message}", e)
             }
