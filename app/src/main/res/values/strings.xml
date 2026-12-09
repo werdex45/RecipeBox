@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">RecipeBox</string>
+    <string name="section_search">Поиск</string>
+    <string name="section_pantry">Мои продукты</string>
+    <string name="section_favorites">Избранное</string>
+    <string name="section_settings">Настройки</string>
+    <string name="section_about">О приложении</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_back">Назад</string>
+    <string name="action_next">Далее</string>
 </resources>

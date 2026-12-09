@@ -1,11 +1,96 @@
 package ru.werdex.recipebox.ui.theme
 
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// TODO(design): Replace the temporary light and dark palettes with the approved colors.
+internal val LightColorScheme = lightColorScheme(
+    primary = Color(0xFF466239),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFC8E8B4),
+    onPrimaryContainer = Color(0xFF102008),
+    inversePrimary = Color(0xFFACC996),
+    secondary = Color(0xFF575F4D),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDBE5CD),
+    onSecondaryContainer = Color(0xFF151E10),
+    tertiary = Color(0xFF805444),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFFDBCE),
+    onTertiaryContainer = Color(0xFF321205),
+    background = Color(0xFFFAF9F0),
+    onBackground = Color(0xFF1A1C16),
+    surface = Color(0xFFFAF9F0),
+    onSurface = Color(0xFF1A1C16),
+    surfaceVariant = Color(0xFFE0E4D6),
+    onSurfaceVariant = Color(0xFF43483D),
+    surfaceBright = Color(0xFFFAF9F0),
+    surfaceDim = Color(0xFFDADBD1),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF4F4EA),
+    surfaceContainer = Color(0xFFEEEEE4),
+    surfaceContainerHigh = Color(0xFFE8E9DF),
+    surfaceContainerHighest = Color(0xFFE2E3D9),
+    inverseSurface = Color(0xFF2F312A),
+    inverseOnSurface = Color(0xFFF1F1E7),
+    outline = Color(0xFF74796C),
+    outlineVariant = Color(0xFFC4C8BA),
+    primaryFixed = Color(0xFFC8E8B4),
+    primaryFixedDim = Color(0xFFACC996),
+    onPrimaryFixed = Color(0xFF102008),
+    onPrimaryFixedVariant = Color(0xFF334D27),
+    secondaryFixed = Color(0xFFDBE5CD),
+    secondaryFixedDim = Color(0xFFBFC9B2),
+    onSecondaryFixed = Color(0xFF151E10),
+    onSecondaryFixedVariant = Color(0xFF414A39),
+    tertiaryFixed = Color(0xFFFFDBCE),
+    tertiaryFixedDim = Color(0xFFF4B9A4),
+    onTertiaryFixed = Color(0xFF321205),
+    onTertiaryFixedVariant = Color(0xFF653D2E)
+)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+internal val DarkColorScheme = darkColorScheme(
+    primary = Color(0xFFACC996),
+    onPrimary = Color(0xFF1E3614),
+    primaryContainer = Color(0xFF334D27),
+    onPrimaryContainer = Color(0xFFC8E8B4),
+    inversePrimary = Color(0xFF466239),
+    secondary = Color(0xFFBFC9B2),
+    onSecondary = Color(0xFF2A3323),
+    secondaryContainer = Color(0xFF414A39),
+    onSecondaryContainer = Color(0xFFDBE5CD),
+    tertiary = Color(0xFFF4B9A4),
+    onTertiary = Color(0xFF4B2619),
+    tertiaryContainer = Color(0xFF653D2E),
+    onTertiaryContainer = Color(0xFFFFDBCE),
+    background = Color(0xFF12140F),
+    onBackground = Color(0xFFE2E3D9),
+    surface = Color(0xFF12140F),
+    onSurface = Color(0xFFE2E3D9),
+    surfaceVariant = Color(0xFF43483D),
+    onSurfaceVariant = Color(0xFFC4C8BA),
+    surfaceBright = Color(0xFF383A31),
+    surfaceDim = Color(0xFF12140F),
+    surfaceContainerLowest = Color(0xFF0D0F0A),
+    surfaceContainerLow = Color(0xFF1A1C16),
+    surfaceContainer = Color(0xFF1E201A),
+    surfaceContainerHigh = Color(0xFF282B23),
+    surfaceContainerHighest = Color(0xFF33352D),
+    inverseSurface = Color(0xFFE2E3D9),
+    inverseOnSurface = Color(0xFF2F312A),
+    outline = Color(0xFF8E9385),
+    outlineVariant = Color(0xFF43483D),
+    primaryFixed = LightColorScheme.primaryFixed,
+    primaryFixedDim = LightColorScheme.primaryFixedDim,
+    onPrimaryFixed = LightColorScheme.onPrimaryFixed,
+    onPrimaryFixedVariant = LightColorScheme.onPrimaryFixedVariant,
+    secondaryFixed = LightColorScheme.secondaryFixed,
+    secondaryFixedDim = LightColorScheme.secondaryFixedDim,
+    onSecondaryFixed = LightColorScheme.onSecondaryFixed,
+    onSecondaryFixedVariant = LightColorScheme.onSecondaryFixedVariant,
+    tertiaryFixed = LightColorScheme.tertiaryFixed,
+    tertiaryFixedDim = LightColorScheme.tertiaryFixedDim,
+    onTertiaryFixed = LightColorScheme.onTertiaryFixed,
+    onTertiaryFixedVariant = LightColorScheme.onTertiaryFixedVariant
+)
