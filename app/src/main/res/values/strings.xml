@@ -8,4 +8,24 @@
     <string name="action_retry">Повторить</string>
     <string name="action_back">Назад</string>
     <string name="action_next">Далее</string>
+    <string name="preparation_title">Подготавливаем рецепты</string>
+    <string name="preparation_progress">Загружено рецептов: %1$d</string>
+    <string name="preparation_error">Не удалось подготовить приложение</string>
+    <string name="onboarding_allergens_title">Какие аллергены исключить?</string>
+    <string name="onboarding_allergens_description">Рецепты с отмеченными аллергенами будут скрыты в поиске.</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_saving">Сохраняем</string>
+    <string name="onboarding_save_error">Не удалось сохранить выбор.</string>
+    <string name="allergen_dairy">Молочные продукты</string>
+    <string name="allergen_egg">Яйца</string>
+    <string name="allergen_gluten">Глютен</string>
+    <string name="allergen_grain">Злаки</string>
+    <string name="allergen_peanut">Арахис</string>
+    <string name="allergen_seafood">Морепродукты</string>
+    <string name="allergen_sesame">Кунжут</string>
+    <string name="allergen_shellfish">Моллюски и ракообразные</string>
+    <string name="allergen_soy">Соя</string>
+    <string name="allergen_sulfite">Сульфиты</string>
+    <string name="allergen_tree_nut">Орехи</string>
+    <string name="allergen_wheat">Пшеница</string>
 </resources>
