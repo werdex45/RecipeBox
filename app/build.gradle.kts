@@ -27,10 +27,8 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            // Package-scoped optimization can break Kotlin class access when Room opens the database.
+            isMinifyEnabled = false
         }
     }
     compileOptions {
