@@ -18,7 +18,7 @@ class PantryRepositoryImpl(
     }
 
     override suspend fun add(name: String) {
-        val cleaned = name.trim().replace(Regex("\\s+"), " ").take(MAX_NAME_LENGTH)
+        val cleaned = name.trim().replace(Regex("\\s+"), " ")
         if (cleaned.isEmpty()) return
 
         dao.insert(
@@ -38,7 +38,4 @@ class PantryRepositoryImpl(
         dao.clear()
     }
 
-    private companion object {
-        const val MAX_NAME_LENGTH = 60
-    }
 }

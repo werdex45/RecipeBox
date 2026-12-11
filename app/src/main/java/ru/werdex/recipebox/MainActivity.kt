@@ -1,58 +1,85 @@
 package ru.werdex.recipebox
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.werdex.recipebox.domain.model.ThemeMode
+import ru.werdex.recipebox.data.timer.TimerNotifier
+import ru.werdex.recipebox.data.timer.TimerReceiver
+import ru.werdex.recipebox.navigation.Cooking
+import ru.werdex.recipebox.presentation.AppRoot
 import ru.werdex.recipebox.ui.theme.RecipeBoxTheme
-import android.util.Log
-import androidx.lifecycle.lifecycleScope
-import androidx.sqlite.db.SimpleSQLiteQuery
-import kotlinx.coroutines.launch
-import ru.werdex.recipebox.data.local.AppDatabase
-import ru.werdex.recipebox.data.local.RecipeImporter
-import ru.werdex.recipebox.domain.model.Allergen
-import ru.werdex.recipebox.domain.model.RecipeFilters
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+
 class MainActivity : ComponentActivity() {
-    private val notificationPermission = { }
+    private var pendingTimerStep by mutableStateOf<Cooking?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingTimerStep = if (savedInstanceState == null) {
+            timerStepFrom(intent)
+        } else {
+            timerStep(
+                savedInstanceState.getInt(TimerReceiver.EXTRA_RECIPE_ID, -1),
+                savedInstanceState.getInt(TimerReceiver.EXTRA_STEP_NUMBER, -1)
+            )
+        }
 
         enableEdgeToEdge()
+        val settings = (application as RecipeBoxApp).container.settingsRepository
         setContent {
-            RecipeBoxTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            val mode by remember(settings) { settings.observeThemeMode() }
+                .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val dark = when (mode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            RecipeBoxTheme(darkTheme = dark) {
+                AppRoot(mode, settings::setThemeMode, pendingTimerStep) { opened ->
+                    if (pendingTimerStep == opened) pendingTimerStep = null
                 }
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    RecipeBoxTheme {
-        Greeting("Android")
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        timerStepFrom(intent)?.let { pendingTimerStep = it }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingTimerStep?.let { step ->
+            outState.putInt(TimerReceiver.EXTRA_RECIPE_ID, step.id)
+            outState.putInt(TimerReceiver.EXTRA_STEP_NUMBER, step.stepNumber ?: -1)
+        }
+    }
+
+    private fun timerStepFrom(intent: Intent): Cooking? {
+        if (intent.action != TimerNotifier.ACTION_OPEN_STEP) return null
+        return timerStep(
+            intent.getIntExtra(TimerReceiver.EXTRA_RECIPE_ID, -1),
+            intent.getIntExtra(TimerReceiver.EXTRA_STEP_NUMBER, -1)
+        )
+    }
+
+    private fun timerStep(recipeId: Int, stepNumber: Int): Cooking? =
+        if (recipeId > 0 && stepNumber > 0) Cooking(recipeId, stepNumber) else null
 }

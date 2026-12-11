@@ -1,6 +1,5 @@
 package ru.werdex.recipebox.domain.repository
 
-import ru.werdex.recipebox.domain.model.Allergen
 import ru.werdex.recipebox.domain.model.PantryMatch
 import ru.werdex.recipebox.domain.model.Recipe
 import ru.werdex.recipebox.domain.model.RecipeFilters
@@ -18,6 +17,6 @@ interface RecipeRepository {
 
     suspend fun searchByPantry(
         pantryNames: List<String>,
-        allergens: Set<Allergen>
+        filters: RecipeFilters
     ): List<PantryMatch>
 }
