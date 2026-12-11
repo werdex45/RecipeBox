@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.werdex.recipebox.R
+import ru.werdex.recipebox.domain.model.CookingNavigationMode
 import ru.werdex.recipebox.domain.model.ThemeMode
 import ru.werdex.recipebox.navigation.Cooking
 import ru.werdex.recipebox.navigation.RecipeBoxNavigation
@@ -24,6 +25,8 @@ import ru.werdex.recipebox.ui.components.BrowseBackground
 internal fun AppRoot(
     themeMode: ThemeMode,
     onThemeChange: suspend (ThemeMode) -> Unit,
+    cookingNavigation: CookingNavigationMode,
+    onCookingNavigationChange: suspend (CookingNavigationMode) -> Unit,
     pendingTimerStep: Cooking?,
     onTimerStepOpened: (Cooking) -> Unit
 ) {
@@ -34,7 +37,8 @@ internal fun AppRoot(
     Surface(modifier = Modifier.fillMaxSize()) {
         when (val current = state) {
             StartupUiState.Ready -> RecipeBoxNavigation(
-                recipesReady, themeMode, onThemeChange, pendingTimerStep, onTimerStepOpened
+                recipesReady, themeMode, onThemeChange, cookingNavigation, onCookingNavigationChange,
+                pendingTimerStep, onTimerStepOpened
             )
             else -> BrowseBackground {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {

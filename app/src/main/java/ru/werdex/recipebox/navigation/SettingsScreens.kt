@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.werdex.recipebox.R
+import ru.werdex.recipebox.domain.model.CookingNavigationMode
 import ru.werdex.recipebox.domain.model.ThemeMode
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -47,63 +48,33 @@ import ru.werdex.recipebox.ui.theme.Spacing
 internal fun SettingsMenu(
     themeMode: ThemeMode,
     onThemeChange: suspend (ThemeMode) -> Unit,
+    cookingNavigation: CookingNavigationMode,
+    onCookingNavigationChange: suspend (CookingNavigationMode) -> Unit,
     onAllergens: () -> Unit,
     onAbout: () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
-    var saving by remember { mutableStateOf(false) }
-    var saveFailed by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Spacing.extraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium)
     ) {
         Text(stringResource(R.string.section_settings), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-        Text(
-            stringResource(R.string.settings_theme),
-            Modifier.padding(top = Spacing.large),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        BrowsePanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.selectableGroup()) {
-                ThemeMode.entries.forEach { mode ->
-                    val label = when (mode) {
-                        ThemeMode.SYSTEM -> R.string.theme_system
-                        ThemeMode.LIGHT -> R.string.theme_light
-                        ThemeMode.DARK -> R.string.theme_dark
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
-                            selected = mode == themeMode,
-                            enabled = !saving,
-                            role = Role.RadioButton,
-                            onClick = {
-                                if (!saving && mode != themeMode) {
-                                    saving = true
-                                    saveFailed = false
-                                    scope.launch {
-                                        try {
-                                            onThemeChange(mode)
-                                        } catch (_: IOException) {
-                                            saveFailed = true
-                                        } finally {
-                                            saving = false
-                                        }
-                                    }
-                                }
-                            }
-                        ).padding(horizontal = Spacing.large, vertical = Spacing.small),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(stringResource(label))
-                        RadioButton(selected = mode == themeMode, onClick = null, enabled = !saving)
-                    }
-                }
+        SettingsOptions(R.string.settings_theme, R.string.theme_save_error, ThemeMode.entries, themeMode, onThemeChange) { mode ->
+            when (mode) {
+                ThemeMode.SYSTEM -> R.string.theme_system
+                ThemeMode.LIGHT -> R.string.theme_light
+                ThemeMode.DARK -> R.string.theme_dark
             }
         }
-        if (saveFailed) {
-            Text(stringResource(R.string.theme_save_error), color = MaterialTheme.colorScheme.error)
+        SettingsOptions(
+            R.string.settings_cooking_navigation, R.string.settings_cooking_navigation_error,
+            listOf(CookingNavigationMode.SWIPE, CookingNavigationMode.EDGE_TAPS, CookingNavigationMode.BUTTONS_ONLY),
+            cookingNavigation, onCookingNavigationChange
+        ) { mode ->
+            when (mode) {
+                CookingNavigationMode.BUTTONS_ONLY -> R.string.cooking_navigation_buttons
+                CookingNavigationMode.SWIPE -> R.string.cooking_navigation_swipe
+                CookingNavigationMode.EDGE_TAPS -> R.string.cooking_navigation_edges
+            }
         }
         Text(
             stringResource(R.string.settings_search_section),
@@ -119,6 +90,62 @@ internal fun SettingsMenu(
             fontWeight = FontWeight.Bold
         )
         SettingsRow(R.string.section_about, onClick = onAbout)
+    }
+}
+
+@Composable
+private fun <T> SettingsOptions(
+    title: Int,
+    errorMessage: Int,
+    options: List<T>,
+    selected: T,
+    onChange: suspend (T) -> Unit,
+    label: (T) -> Int
+) {
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
+    Text(
+        stringResource(title),
+        Modifier.padding(top = Spacing.large),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold
+    )
+    BrowsePanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.selectableGroup()) {
+            options.forEach { mode ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                        selected = mode == selected,
+                        enabled = !saving,
+                        role = Role.RadioButton,
+                        onClick = {
+                            if (!saving && mode != selected) {
+                                saving = true
+                                saveFailed = false
+                                scope.launch {
+                                    try {
+                                        onChange(mode)
+                                    } catch (_: IOException) {
+                                        saveFailed = true
+                                    } finally {
+                                        saving = false
+                                    }
+                                }
+                            }
+                        }
+                    ).padding(horizontal = Spacing.large, vertical = Spacing.small),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(stringResource(label(mode)))
+                    RadioButton(selected = mode == selected, onClick = null, enabled = !saving)
+                }
+            }
+        }
+    }
+    if (saveFailed) {
+        Text(stringResource(errorMessage), color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -172,7 +199,7 @@ internal fun AboutScreen() {
 @PreviewLightDark
 @Composable
 private fun SettingsMenuPreview() {
-    RecipeBoxTheme { Surface { SettingsMenu(ThemeMode.SYSTEM, {}, onAllergens = {}, onAbout = {}) } }
+    RecipeBoxTheme { Surface { SettingsMenu(ThemeMode.SYSTEM, {}, CookingNavigationMode.BUTTONS_ONLY, {}, onAllergens = {}, onAbout = {}) } }
 }
 
 @PreviewLightDark
