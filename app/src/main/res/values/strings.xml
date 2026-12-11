@@ -1,4 +1,9 @@
 <resources>
+    <string name="settings_cooking_navigation">Переключение шагов готовки</string>
+    <string name="settings_cooking_navigation_error">Не удалось сохранить режим переключения шагов</string>
+    <string name="cooking_navigation_buttons">Только кнопки</string>
+    <string name="cooking_navigation_swipe">Свайпы влево и вправо</string>
+    <string name="cooking_navigation_edges">Нажатия по краям экрана</string>
     <string name="app_name">RecipeBox</string>
     <string name="section_search">Поиск</string>
     <string name="section_pantry">Мои продукты</string>
