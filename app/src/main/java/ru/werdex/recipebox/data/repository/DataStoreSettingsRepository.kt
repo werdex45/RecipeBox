@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import ru.werdex.recipebox.domain.model.Allergen
+import ru.werdex.recipebox.domain.model.CookingNavigationMode
 import ru.werdex.recipebox.domain.model.ThemeMode
 import ru.werdex.recipebox.domain.repository.SettingsRepository
 import java.io.IOException
@@ -37,6 +38,20 @@ class DataStoreSettingsRepository(
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[themeKey] = mode.name }
+    }
+
+    private val cookingNavigationKey = stringPreferencesKey("cooking_navigation_mode")
+
+    override fun observeCookingNavigationMode(): Flow<CookingNavigationMode> =
+        dataStore.data.catch { error ->
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }.map { prefs ->
+            CookingNavigationMode.entries.firstOrNull { it.name == prefs[cookingNavigationKey] }
+                ?: CookingNavigationMode.BUTTONS_ONLY
+        }.distinctUntilChanged()
+
+    override suspend fun setCookingNavigationMode(mode: CookingNavigationMode) {
+        dataStore.edit { it[cookingNavigationKey] = mode.name }
     }
 
     override fun observeAllergens(): Flow<Set<Allergen>> {

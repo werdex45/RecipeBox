@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.werdex.recipebox.domain.model.CookingNavigationMode
 import ru.werdex.recipebox.domain.model.ThemeMode
 import ru.werdex.recipebox.data.timer.TimerNotifier
 import ru.werdex.recipebox.data.timer.TimerReceiver
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val mode by remember(settings) { settings.observeThemeMode() }
                 .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val cookingNavigation by remember(settings) { settings.observeCookingNavigationMode() }
+                .collectAsStateWithLifecycle(initialValue = CookingNavigationMode.BUTTONS_ONLY)
             val dark = when (mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -51,7 +54,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
             RecipeBoxTheme(darkTheme = dark) {
-                AppRoot(mode, settings::setThemeMode, pendingTimerStep) { opened ->
+                AppRoot(
+                    mode, settings::setThemeMode, cookingNavigation, settings::setCookingNavigationMode, pendingTimerStep
+                ) { opened ->
                     if (pendingTimerStep == opened) pendingTimerStep = null
                 }
             }

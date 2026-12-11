@@ -48,6 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import ru.werdex.recipebox.R
+import ru.werdex.recipebox.domain.model.CookingNavigationMode
 import ru.werdex.recipebox.domain.model.ThemeMode
 import ru.werdex.recipebox.presentation.AppViewModelProvider
 import ru.werdex.recipebox.presentation.browse.PantryRoute
@@ -101,6 +102,8 @@ internal fun RecipeBoxNavigation(
     recipesReady: Boolean,
     themeMode: ThemeMode,
     onThemeChange: suspend (ThemeMode) -> Unit,
+    cookingNavigation: CookingNavigationMode,
+    onCookingNavigationChange: suspend (CookingNavigationMode) -> Unit,
     pendingTimerStep: Cooking?,
     onTimerStepOpened: (Cooking) -> Unit
 ) {
@@ -240,6 +243,8 @@ internal fun RecipeBoxNavigation(
                     SettingsMenu(
                         themeMode = themeMode,
                         onThemeChange = onThemeChange,
+                        cookingNavigation = cookingNavigation,
+                        onCookingNavigationChange = onCookingNavigationChange,
                         onAllergens = { navController.navigate(Allergens) { launchSingleTop = true } },
                         onAbout = { navController.navigate(About) { launchSingleTop = true } }
                     )
@@ -263,7 +268,7 @@ internal fun RecipeBoxNavigation(
                         viewModelStoreOwner = recipeEntry,
                         factory = AppViewModelProvider.Factory
                     )
-                    CookingRoute(model, route.stepNumber, onFinish = { navController.navigateUp() })
+                    CookingRoute(model, route.stepNumber, cookingNavigation, onFinish = { navController.navigateUp() })
                 }
             }
         }
