@@ -16,6 +16,9 @@ interface RecipeDao {
     @Query("SELECT COUNT(*) FROM recipes")
     suspend fun count(): Int
 
+    @Query("SELECT ingredientsSearch FROM recipes")
+    suspend fun ingredientNames(): List<String>
+
     @Query("SELECT * FROM recipes WHERE id = :id")
     suspend fun getById(id: Int): RecipeEntity?
 

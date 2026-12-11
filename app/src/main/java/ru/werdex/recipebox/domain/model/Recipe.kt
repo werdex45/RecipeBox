@@ -11,5 +11,6 @@ data class Recipe(
     val mealTypes: List<MealType>,
     val allergens: List<Allergen>,
     val ingredients: List<RecipeIngredient>,
-    val steps: List<CookingStep>
+    val steps: List<CookingStep>,
+    val cookingTimeEstimated: Boolean = false
 )

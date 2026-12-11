@@ -20,7 +20,8 @@ interface FavoriteDao {
 
     @Query(
         "SELECT r.id AS id, r.title AS title, r.imageUrl AS imageUrl, " +
-                "r.cookingTime AS cookingTime, r.servings AS servings, r.mealTypes AS mealTypes " +
+                "r.cookingTime AS cookingTime, r.cookingTimeEstimated AS cookingTimeEstimated, " +
+                "r.servings AS servings, r.servingsEstimated AS servingsEstimated, r.mealTypes AS mealTypes " +
                 "FROM favorites f INNER JOIN recipes r ON r.id = f.recipeId " +
                 "ORDER BY f.addedAt DESC"
     )

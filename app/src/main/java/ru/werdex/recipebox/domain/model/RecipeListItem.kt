@@ -6,5 +6,7 @@ data class RecipeListItem(
     val imageUrl: String?,
     val cookingTime: Int,
     val servings: Int,
-    val mealTypes: List<MealType>
+    val mealTypes: List<MealType>,
+    val cookingTimeEstimated: Boolean = false,
+    val servingsEstimated: Boolean = false
 )

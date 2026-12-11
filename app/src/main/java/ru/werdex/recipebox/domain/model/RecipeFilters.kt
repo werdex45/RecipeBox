@@ -5,5 +5,6 @@ data class RecipeFilters(
     val allergens: Set<Allergen> = emptySet(),
     val includeIngredients: List<String> = emptyList(),
     val mealType: MealType? = null,
-    val maxCookingTime: Int? = null
+    val maxCookingTime: Int? = null,
+    val dishType: DishType? = null
 )

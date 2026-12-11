@@ -1,6 +1,8 @@
 package ru.werdex.recipebox.data.repository
 
 import androidx.sqlite.db.SimpleSQLiteQuery
+import ru.werdex.recipebox.domain.util.IngredientMatching.matchesTerm
+import ru.werdex.recipebox.domain.util.IngredientMatching.variantsOf
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -32,13 +34,31 @@ class RecipeRepositoryImpl(
         offset: Int,
         limit: Int
     ): List<RecipeListItem> {
-        val conditions = mutableListOf<String>()
         val args = mutableListOf<Any>()
+        val where = searchWhere(filters, args)
+        val sql = "SELECT id, title, imageUrl, cookingTime, cookingTimeEstimated, servings, servingsEstimated, mealTypes " +
+                "FROM recipes$where ORDER BY id " +
+                "LIMIT ${limit.coerceIn(1, 100)} OFFSET ${offset.coerceAtLeast(0)}"
 
+        return dao.search(SimpleSQLiteQuery(sql, args.toTypedArray())).map { it.toListItem() }
+    }
+
+    private fun searchWhere(
+        filters: RecipeFilters,
+        args: MutableList<Any>,
+        matchQueryByIngredient: Boolean = false
+    ): String {
+        val conditions = mutableListOf<String>()
         val query = searchStem(filters.query)
         if (query.isNotEmpty()) {
-            conditions.add("titleSearch LIKE ?")
             args.add("%$query%")
+            val variants = if (matchQueryByIngredient && filters.query.any(Char::isLetterOrDigit)) {
+                variantsOf(filters.query)
+            } else emptyList()
+            conditions.add(
+                if (variants.isEmpty()) "titleSearch LIKE ?"
+                else "(titleSearch LIKE ? OR ${variantCondition(variants, args)})"
+            )
         }
         for (allergen in filters.allergens) {
             conditions.add("allergens NOT LIKE ?")
@@ -54,22 +74,24 @@ class RecipeRepositoryImpl(
             conditions.add("mealTypes LIKE ?")
             args.add("%,${it.name},%")
         }
+        filters.dishType?.let { type ->
+            val titleWords = "(' ' || replace(replace(replace(titleSearch, '-', ' '), '«', ' '), '»', ' ') || ' ')"
+            conditions.add(type.titleWords.joinToString(" OR ", prefix = "(", postfix = ")") { word ->
+                args.add("% $word %")
+                "$titleWords LIKE ?"
+            })
+        }
         filters.maxCookingTime?.let {
-            conditions.add("cookingTime <= ?")
+            conditions.add("cookingTime > 0 AND cookingTime <= ?")
             args.add(it)
         }
 
-        val where = if (conditions.isEmpty()) "" else " WHERE " + conditions.joinToString(" AND ")
-        val sql = "SELECT id, title, imageUrl, cookingTime, servings, mealTypes " +
-                "FROM recipes$where ORDER BY id " +
-                "LIMIT ${limit.coerceIn(1, 100)} OFFSET ${offset.coerceAtLeast(0)}"
-
-        return dao.search(SimpleSQLiteQuery(sql, args.toTypedArray())).map { it.toListItem() }
+        return if (conditions.isEmpty()) "" else " WHERE " + conditions.joinToString(" AND ")
     }
 
     override suspend fun searchByPantry(
         pantryNames: List<String>,
-        allergens: Set<Allergen>
+        filters: RecipeFilters
     ): List<PantryMatch> {
         val terms = pantryTerms(pantryNames)
         if (terms.isEmpty()) return emptyList()
@@ -79,14 +101,10 @@ class RecipeRepositoryImpl(
             "(CASE WHEN ${variantCondition(variants, args)} THEN 1 ELSE 0 END)"
         }
 
-        val conditions = allergens.map {
-            args.add("%,${it.name},%")
-            "allergens NOT LIKE ?"
-        }
-        val where = if (conditions.isEmpty()) "" else " WHERE " + conditions.joinToString(" AND ")
+        val where = searchWhere(filters, args, matchQueryByIngredient = true)
 
         val sql = "SELECT * FROM (" +
-                "SELECT id, title, imageUrl, cookingTime, servings, mealTypes, ingredientsSearch, " +
+                "SELECT id, title, imageUrl, cookingTime, cookingTimeEstimated, servings, servingsEstimated, mealTypes, ingredientsSearch, " +
                 "($matchedExpression) AS matched FROM recipes$where) " +
                 "WHERE matched > 0 ORDER BY matched DESC, LENGTH(ingredientsSearch) ASC " +
                 "LIMIT $PANTRY_CANDIDATES"
@@ -110,7 +128,9 @@ class RecipeRepositoryImpl(
                         title = row.title,
                         imageUrl = row.imageUrl,
                         cookingTime = row.cookingTime,
+                        cookingTimeEstimated = row.cookingTimeEstimated,
                         servings = row.servings,
+                        servingsEstimated = row.servingsEstimated,
                         mealTypes = parseMealTypes(row.mealTypes)
                     ),
                     matchedCount = matchedTerms,
@@ -135,7 +155,9 @@ class RecipeRepositoryImpl(
             title = title,
             imageUrl = imageUrl,
             cookingTime = cookingTime,
+            cookingTimeEstimated = cookingTimeEstimated,
             servings = servings,
+            servingsEstimated = servingsEstimated,
             mealTypes = parseMealTypes(mealTypes)
         )
     }
@@ -156,6 +178,7 @@ class RecipeRepositoryImpl(
             description = description,
             imageUrl = imageUrl,
             cookingTime = cookingTime,
+            cookingTimeEstimated = cookingTimeEstimated,
             servings = servings,
             servingsEstimated = servingsEstimated,
             mealTypes = parseMealTypes(mealTypes),
@@ -194,31 +217,6 @@ class RecipeRepositoryImpl(
         return if (normalized.length >= 6) normalized.dropLast(2) else normalized
     }
 
-    private fun stemWord(word: String): String {
-        return when {
-            word.length >= 5 -> word.dropLast(2)
-            word.length == 4 -> word.dropLast(1)
-            else -> word
-        }
-    }
-
-    private fun variantsOf(name: String): List<List<String>> {
-        val words = name.trim().lowercase().replace('ё', 'е')
-            .split(" ")
-            .filter { it.length >= 2 }
-        if (words.isEmpty()) return emptyList()
-
-        for ((index, word) in words.withIndex()) {
-            val group = SYNONYM_GROUPS.firstOrNull { members ->
-                members.any { stemWord(it) == stemWord(word) }
-            } ?: continue
-            return group.map { member ->
-                words.mapIndexed { i, w -> stemWord(if (i == index) member else w) }
-            }.distinct()
-        }
-        return listOf(words.map { stemWord(it) })
-    }
-
     private fun variantCondition(variants: List<List<String>>, args: MutableList<Any>): String {
         return variants.joinToString(" OR ", prefix = "(", postfix = ")") { variant ->
             variant.joinToString(" AND ", prefix = "(", postfix = ")") { stem ->
@@ -247,24 +245,6 @@ class RecipeRepositoryImpl(
                 name.contains("для украшения")
     }
 
-    private fun nameWords(name: String): List<String> {
-        return name.split(' ', ',', '(', ')', '/', '-', ';').filter { it.isNotEmpty() }
-    }
-
-    private fun matchesTerm(name: String, variants: List<List<String>>): Boolean {
-        return variants.any { matchesVariant(name, it) }
-    }
-
-    private fun matchesVariant(name: String, variant: List<String>): Boolean {
-        val words = nameWords(name)
-        if (!variant.all { stem -> words.any { it.startsWith(stem) } }) return false
-
-        val blocked = variant.any { stem ->
-            FALSE_FRIENDS[stem]?.any { bad -> words.any { it.startsWith(bad) } } == true
-        }
-        return !blocked
-    }
-
     private companion object {
         const val SEARCH_LIMIT = 50
         const val PANTRY_CANDIDATES = 400
@@ -273,17 +253,6 @@ class RecipeRepositoryImpl(
         val STAPLE_PREFIXES = listOf(
             "соль", "вода", "перец черн", "перец молот", "перец горош",
             "масло растительное", "масло подсолнечное", "специи"
-        )
-        val FALSE_FRIENDS = mapOf("кури" to listOf("яйц", "яичн", "бульон"))
-        val SYNONYM_GROUPS = listOf(
-            listOf("картофель", "картошка"),
-            listOf("помидор", "томат"),
-            listOf("кабачок", "цуккини"),
-            listOf("курица", "курятина", "цыпленок"),
-            listOf("свинина", "свиной", "свиная"),
-            listOf("говядина", "говяжий", "говяжья"),
-            listOf("баранина", "бараний", "баранья"),
-            listOf("индейка", "индюшка", "индюшатина")
         )
     }
 }

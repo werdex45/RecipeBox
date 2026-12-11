@@ -35,7 +35,9 @@ class FavoritesRepositoryImpl(
             title = title,
             imageUrl = imageUrl,
             cookingTime = cookingTime,
+            cookingTimeEstimated = cookingTimeEstimated,
             servings = servings,
+            servingsEstimated = servingsEstimated,
             mealTypes = mealTypes.split(",")
                 .filter { it.isNotBlank() }
                 .mapNotNull { name -> MealType.entries.firstOrNull { it.name == name } }

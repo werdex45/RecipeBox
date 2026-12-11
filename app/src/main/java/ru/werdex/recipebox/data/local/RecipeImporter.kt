@@ -1,6 +1,7 @@
 package ru.werdex.recipebox.data.local
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.google.gson.stream.JsonReader
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +18,7 @@ private data class RecipeJson(
     val description: String?,
     val imageUrl: String?,
     val cookingTime: Int?,
+    val cookingTimeEstimated: Boolean?,
     val servings: Int?,
     val servingsEstimated: Boolean?,
     val mealTypes: List<String>?,
@@ -52,15 +54,20 @@ data class StoredStep(
 
 class RecipeImporter(
     private val context: Context,
-    private val dao: RecipeDao
+    private val database: AppDatabase
 ) {
 
+    private val dao = database.recipeDao()
     private val gson = Gson()
     private val prefs = context.getSharedPreferences("import", Context.MODE_PRIVATE)
 
     suspend fun importIfNeeded(onProgress: (Int) -> Unit = {}) = withContext(Dispatchers.IO) {
         if (prefs.getBoolean(DONE_KEY, false)) return@withContext
+        database.withTransaction { importRecipes(onProgress) }
+        prefs.edit().putBoolean(DONE_KEY, true).apply()
+    }
 
+    private suspend fun importRecipes(onProgress: (Int) -> Unit) {
         dao.deleteAll()
         var total = 0
         val batch = ArrayList<RecipeEntity>(BATCH_SIZE)
@@ -93,7 +100,6 @@ class RecipeImporter(
             total += batch.size
             onProgress(total)
         }
-        prefs.edit().putBoolean(DONE_KEY, true).apply()
     }
 
     private fun toEntity(json: RecipeJson): RecipeEntity? {
@@ -119,7 +125,8 @@ class RecipeImporter(
             titleSearch = normalize(title),
             description = capitalizeSentences(json.description.orEmpty()),
             imageUrl = json.imageUrl?.takeIf { it.isNotBlank() },
-            cookingTime = json.cookingTime ?: 30,
+            cookingTime = json.cookingTime?.takeIf { it > 0 } ?: 0,
+            cookingTimeEstimated = json.cookingTimeEstimated == true,
             servings = json.servings ?: 4,
             servingsEstimated = json.servingsEstimated ?: (json.servings == null),
             mealTypes = toCsv(fixMealTypes(title, json.mealTypes.orEmpty())),
@@ -230,7 +237,7 @@ class RecipeImporter(
 
     private companion object {
         const val ASSET_NAME = "recipes.bin"
-        const val DONE_KEY = "recipes_v5_done"
+        const val DONE_KEY = "recipes_v6_done"
         const val BATCH_SIZE = 500
 
         val SENTENCE_START = Regex("([.!?])(\\s+)(\\p{L})")
