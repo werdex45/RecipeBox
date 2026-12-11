@@ -7,8 +7,14 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import ru.werdex.recipebox.data.timer.TimerNotifier
 import ru.werdex.recipebox.data.timer.TimerScheduler
 import ru.werdex.recipebox.domain.model.CookingTimer
 import ru.werdex.recipebox.domain.repository.TimerRepository
@@ -22,6 +28,7 @@ class TimerRepositoryImpl(
     private val appContext = context.applicationContext
     private val dataStore = appContext.timersDataStore
     private val scheduler = TimerScheduler(appContext)
+    private val writes = Mutex()
     private val gson = Gson()
     private val timersKey = stringPreferencesKey("active_timers")
     private val listType = object : TypeToken<List<CookingTimer>>() {}.type
@@ -33,33 +40,46 @@ class TimerRepositoryImpl(
     override suspend fun start(recipeId: Int, recipeTitle: String, stepNumber: Int, seconds: Int) {
         if (seconds <= 0) return
 
-        val now = System.currentTimeMillis()
-        val timer = CookingTimer(
-            recipeId = recipeId,
-            recipeTitle = recipeTitle,
-            stepNumber = stepNumber,
-            endTimeMillis = now + seconds * 1000L
-        )
-
-        dataStore.edit { prefs ->
-            val updated = read(prefs).filterNot { old ->
-                val sameStep = old.recipeId == recipeId && old.stepNumber == stepNumber
-                val longFinished = old.endTimeMillis < now - FINISHED_KEEP_MILLIS
-                sameStep || longFinished
-            } + timer
-            prefs[timersKey] = gson.toJson(updated)
+        writes.withLock {
+            withContext(NonCancellable) {
+                val now = System.currentTimeMillis()
+                val timer = CookingTimer(recipeId, recipeTitle, stepNumber, now + seconds * 1000L)
+                dataStore.edit { prefs ->
+                    val updated = read(prefs).filterNot { old ->
+                        val sameStep = old.recipeId == recipeId && old.stepNumber == stepNumber
+                        val longFinished = old.endTimeMillis < now - FINISHED_KEEP_MILLIS
+                        sameStep || longFinished
+                    } + timer
+                    scheduler.schedule(recipeId, recipeTitle, stepNumber, timer.endTimeMillis)
+                    prefs[timersKey] = gson.toJson(updated)
+                }
+                TimerNotifier.cancel(appContext, recipeId, stepNumber)
+            }
         }
-
-        scheduler.schedule(recipeId, recipeTitle, stepNumber, timer.endTimeMillis)
     }
 
     override suspend fun cancel(recipeId: Int, stepNumber: Int) {
-        scheduler.cancel(recipeId, stepNumber)
-        dataStore.edit { prefs ->
-            val updated = read(prefs).filterNot {
-                it.recipeId == recipeId && it.stepNumber == stepNumber
+        writes.withLock {
+            withContext(NonCancellable) {
+                dataStore.edit { prefs ->
+                    val updated = read(prefs).filterNot {
+                        it.recipeId == recipeId && it.stepNumber == stepNumber
+                    }
+                    prefs[timersKey] = gson.toJson(updated)
+                }
+                scheduler.cancel(recipeId, stepNumber)
             }
-            prefs[timersKey] = gson.toJson(updated)
+        }
+    }
+
+    internal suspend fun notifyFinished(recipeId: Int, stepNumber: Int, scheduledEnd: Long) {
+        writes.withLock {
+            val now = System.currentTimeMillis()
+            val timer = observeTimers().first().firstOrNull {
+                it.recipeId == recipeId && it.stepNumber == stepNumber &&
+                    (scheduledEnd == 0L || it.endTimeMillis == scheduledEnd) && it.endTimeMillis <= now
+            } ?: return
+            TimerNotifier.show(appContext, timer.recipeId, timer.stepNumber, timer.recipeTitle)
         }
     }
 

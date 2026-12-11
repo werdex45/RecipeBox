@@ -4,6 +4,7 @@ import android.content.Context
 import ru.werdex.recipebox.data.local.AppDatabase
 import ru.werdex.recipebox.data.local.RecipeImporter
 import ru.werdex.recipebox.data.repository.DataStoreSettingsRepository
+import ru.werdex.recipebox.data.repository.IngredientCatalog
 import ru.werdex.recipebox.data.repository.RecipeRepositoryImpl
 import ru.werdex.recipebox.data.repository.TimerRepositoryImpl
 import ru.werdex.recipebox.domain.repository.RecipeRepository
@@ -20,12 +21,14 @@ import ru.werdex.recipebox.domain.usecase.FindRecipesByPantryUseCase
 class AppContainer(private val context: Context) {
 
     private val database: AppDatabase = AppDatabase.create(context)
-    private val recipeImporter = RecipeImporter(context, database.recipeDao())
+    private val recipeImporter = RecipeImporter(context, database)
 
     private val recipeRepository: RecipeRepository = RecipeRepositoryImpl(database.recipeDao())
+    internal val ingredientCatalog = IngredientCatalog(database.recipeDao())
 
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context)
-    val timerRepository: TimerRepository = TimerRepositoryImpl(context)
+    private val timers = TimerRepositoryImpl(context)
+    val timerRepository: TimerRepository = timers
     val favoritesRepository: FavoritesRepository = FavoritesRepositoryImpl(database.favoriteDao())
     val pantryRepository: PantryRepository = PantryRepositoryImpl(database.pantryDao())
 
@@ -36,5 +39,9 @@ class AppContainer(private val context: Context) {
 
     suspend fun prepareData(onProgress: (Int) -> Unit = {}) {
         recipeImporter.importIfNeeded(onProgress)
+    }
+
+    internal suspend fun notifyFinishedTimer(recipeId: Int, stepNumber: Int, scheduledEnd: Long) {
+        timers.notifyFinished(recipeId, stepNumber, scheduledEnd)
     }
 }

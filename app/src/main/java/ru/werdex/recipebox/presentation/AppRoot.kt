@@ -7,33 +7,49 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import ru.werdex.recipebox.presentation.startup.AllergenOnboardingScreen
-import ru.werdex.recipebox.presentation.startup.DataPreparationScreen
+import ru.werdex.recipebox.R
+import ru.werdex.recipebox.domain.model.ThemeMode
+import ru.werdex.recipebox.navigation.Cooking
+import ru.werdex.recipebox.navigation.RecipeBoxNavigation
+import ru.werdex.recipebox.presentation.startup.AllergenPicker
 import ru.werdex.recipebox.presentation.startup.StartupUiState
 import ru.werdex.recipebox.presentation.startup.StartupViewModel
+import ru.werdex.recipebox.ui.components.LoadingContent
+import ru.werdex.recipebox.ui.components.BrowseBackground
 
 @Composable
-fun AppRoot() {
-    val startupViewModel: StartupViewModel = viewModel(factory = AppViewModelProvider.Factory)
-    val state by startupViewModel.uiState.collectAsStateWithLifecycle()
+internal fun AppRoot(
+    themeMode: ThemeMode,
+    onThemeChange: suspend (ThemeMode) -> Unit,
+    pendingTimerStep: Cooking?,
+    onTimerStepOpened: (Cooking) -> Unit
+) {
+    val model: StartupViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    val state by model.uiState.collectAsStateWithLifecycle()
+    val recipesReady by model.recipesReady.collectAsStateWithLifecycle()
 
     Surface(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            when (val startup = state) {
-                is StartupUiState.Preparation -> DataPreparationScreen(
-                    state = startup,
-                    onRetry = startupViewModel::retryPreparation
-                )
+        when (val current = state) {
+            StartupUiState.Ready -> RecipeBoxNavigation(
+                recipesReady, themeMode, onThemeChange, pendingTimerStep, onTimerStepOpened
+            )
+            else -> BrowseBackground {
+                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    when (current) {
+                        StartupUiState.Checking -> LoadingContent(stringResource(R.string.app_name))
+                        is StartupUiState.ChooseAllergens -> AllergenPicker(
+                            state = current.selection,
+                            onToggle = model::toggleAllergen,
+                            onConfirm = { model.completeOnboarding(saveSelection = true) },
+                            onSkip = { model.completeOnboarding(saveSelection = false) }
+                        )
 
-                is StartupUiState.ChooseAllergens -> AllergenOnboardingScreen(
-                    state = startup,
-                    onToggleAllergen = startupViewModel::toggleAllergen,
-                    onContinue = startupViewModel::completeOnboarding
-                )
-
-                StartupUiState.Checking, StartupUiState.Ready -> Unit
+                        StartupUiState.Ready -> Unit
+                    }
+                }
             }
         }
     }

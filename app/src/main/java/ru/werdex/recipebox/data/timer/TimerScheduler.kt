@@ -15,7 +15,7 @@ class TimerScheduler(private val context: Context) {
     }
 
     fun schedule(recipeId: Int, recipeTitle: String, stepNumber: Int, endTimeMillis: Long) {
-        val pendingIntent = createPendingIntent(recipeId, stepNumber, recipeTitle)
+        val pendingIntent = createPendingIntent(recipeId, stepNumber, recipeTitle, endTimeMillis)
         if (canScheduleExact()) {
             try {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -36,11 +36,17 @@ class TimerScheduler(private val context: Context) {
         TimerNotifier.cancel(context, recipeId, stepNumber)
     }
 
-    private fun createPendingIntent(recipeId: Int, stepNumber: Int, recipeTitle: String): PendingIntent {
+    private fun createPendingIntent(
+        recipeId: Int,
+        stepNumber: Int,
+        recipeTitle: String,
+        endTimeMillis: Long = 0L
+    ): PendingIntent {
         val intent = Intent(context, TimerReceiver::class.java).apply {
             putExtra(TimerReceiver.EXTRA_RECIPE_ID, recipeId)
             putExtra(TimerReceiver.EXTRA_STEP_NUMBER, stepNumber)
             putExtra(TimerReceiver.EXTRA_RECIPE_TITLE, recipeTitle)
+            putExtra(TimerReceiver.EXTRA_END_TIME, endTimeMillis)
         }
         return PendingIntent.getBroadcast(
             context,

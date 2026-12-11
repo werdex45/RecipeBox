@@ -4,7 +4,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// TODO(design): Replace the temporary light and dark palettes with the approved colors.
+internal val BrowseLightButton = listOf(Color(0xFF5C7650), Color(0xFF354D2E), Color(0xFF445F39))
+internal val BrowseDarkButton = listOf(Color(0xFF4B6347), Color(0xFF263D2B), Color(0xFF415B3F))
+internal val BrowseLightDock = listOf(Color(0xC4F6F8EE), Color(0xB2E4ECD9), Color(0xC3CCDABB))
+internal val BrowseDarkDock = listOf(Color(0xC0394838), Color(0xBA233326), Color(0xC3354935))
+internal val BrowseButtonText = Color(0xFFF6F8F0)
+internal val BrowseButtonRim = Color(0xFF9CB08D)
+
 internal val LightColorScheme = lightColorScheme(
     primary = Color(0xFF466239),
     onPrimary = Color(0xFFFFFFFF),
@@ -20,9 +26,9 @@ internal val LightColorScheme = lightColorScheme(
     tertiaryContainer = Color(0xFFFFDBCE),
     onTertiaryContainer = Color(0xFF321205),
     background = Color(0xFFFAF9F0),
-    onBackground = Color(0xFF1A1C16),
+    onBackground = Color(0xFF1C3020),
     surface = Color(0xFFFAF9F0),
-    onSurface = Color(0xFF1A1C16),
+    onSurface = Color(0xFF1C3020),
     surfaceVariant = Color(0xFFE0E4D6),
     onSurfaceVariant = Color(0xFF43483D),
     surfaceBright = Color(0xFFFAF9F0),
@@ -64,18 +70,18 @@ internal val DarkColorScheme = darkColorScheme(
     onTertiary = Color(0xFF4B2619),
     tertiaryContainer = Color(0xFF653D2E),
     onTertiaryContainer = Color(0xFFFFDBCE),
-    background = Color(0xFF12140F),
-    onBackground = Color(0xFFE2E3D9),
-    surface = Color(0xFF12140F),
-    onSurface = Color(0xFFE2E3D9),
-    surfaceVariant = Color(0xFF43483D),
+    background = Color(0xFF151F18),
+    onBackground = Color(0xFFFAFDF0),
+    surface = Color(0xFF151F18),
+    onSurface = Color(0xFFFAFDF0),
+    surfaceVariant = Color(0xFF354A35),
     onSurfaceVariant = Color(0xFFC4C8BA),
     surfaceBright = Color(0xFF383A31),
     surfaceDim = Color(0xFF12140F),
     surfaceContainerLowest = Color(0xFF0D0F0A),
-    surfaceContainerLow = Color(0xFF1A1C16),
-    surfaceContainer = Color(0xFF1E201A),
-    surfaceContainerHigh = Color(0xFF282B23),
+    surfaceContainerLow = Color(0xFF1E2E22),
+    surfaceContainer = Color(0xFF263D2B),
+    surfaceContainerHigh = Color(0xFF30482E),
     surfaceContainerHighest = Color(0xFF33352D),
     inverseSurface = Color(0xFFE2E3D9),
     inverseOnSurface = Color(0xFF2F312A),

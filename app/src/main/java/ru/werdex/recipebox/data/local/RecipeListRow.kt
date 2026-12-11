@@ -5,6 +5,8 @@ data class RecipeListRow(
     val title: String,
     val imageUrl: String?,
     val cookingTime: Int,
+    val cookingTimeEstimated: Boolean,
     val servings: Int,
+    val servingsEstimated: Boolean,
     val mealTypes: String
 )
