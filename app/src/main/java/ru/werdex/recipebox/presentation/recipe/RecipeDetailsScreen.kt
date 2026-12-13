@@ -1,17 +1,19 @@
 package ru.werdex.recipebox.presentation.recipe
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,18 +26,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.werdex.recipebox.R
@@ -120,7 +132,6 @@ private fun RecipeDetailsScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecipeDetailsContent(
     state: RecipeDetailsUiState.Ready,
@@ -129,10 +140,17 @@ private fun RecipeDetailsContent(
     favoriteButton: @Composable () -> Unit
 ) {
     val recipe = state.recipe
-    Column(Modifier.fillMaxSize()) {
+    val hasCookingSteps = recipe.steps.isNotEmpty()
+    var footerHeight by remember { mutableIntStateOf(0) }
+    val footerHalf = if (hasCookingSteps) with(LocalDensity.current) { footerHeight.toDp() / 2 } else 0.dp
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(start = Spacing.extraLarge, end = Spacing.extraLarge, bottom = Spacing.large),
+            modifier = Modifier.fillMaxSize().padding(bottom = footerHalf).clipToBounds(),
+            contentPadding = PaddingValues(
+                start = Spacing.extraLarge,
+                end = Spacing.extraLarge,
+                bottom = Spacing.large + footerHalf
+            ),
             verticalArrangement = Arrangement.spacedBy(Spacing.large)
         ) {
             item {
@@ -147,32 +165,36 @@ private fun RecipeDetailsContent(
                         ) { favoriteButton() }
                     }
                     Text(recipe.title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                    FlowRow(
+                    Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalArrangement = Arrangement.spacedBy(Spacing.small)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.small, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (recipe.cookingTime > 0) {
                             Surface(
-                                modifier = Modifier.align(Alignment.CenterVertically),
+                                modifier = Modifier.weight(0.38f, fill = false),
                                 shape = RecipeBoxPill,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.84f),
                                 border = BorderStroke(1.dp, browseRim())
                             ) {
                                 Row(
-                                    Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.medium),
+                                    Modifier.padding(horizontal = Spacing.small, vertical = Spacing.medium),
                                     horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(painterResource(R.drawable.ic_clock), contentDescription = null)
+                                    Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(18.dp))
+                                    val style = MaterialTheme.typography.labelLarge
                                     Text(
                                         recipeTimeLabel(recipe.cookingTime, recipe.cookingTimeEstimated),
-                                        style = MaterialTheme.typography.labelLarge
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        style = style,
+                                        maxLines = 1,
+                                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize)
                                     )
                                 }
                             }
                         }
-                        PortionSelector(state, onPortions)
+                        PortionSelector(state, onPortions, Modifier.weight(0.62f, fill = false))
                     }
                     if (state.servings == null) {
                         Text(
@@ -216,10 +238,12 @@ private fun RecipeDetailsContent(
                 }
             }
         }
-        if (recipe.steps.isNotEmpty()) {
+        if (hasCookingSteps) {
             RecipeFlowButton(
                 onClick = onStartCooking,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.extraLarge, vertical = Spacing.small)
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .onSizeChanged { footerHeight = it.height }
+                    .padding(horizontal = Spacing.extraLarge, vertical = Spacing.small)
             ) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.cooking_start))
@@ -231,30 +255,65 @@ private fun RecipeDetailsContent(
 }
 
 @Composable
-private fun PortionSelector(state: RecipeDetailsUiState.Ready, onPortions: (Int) -> Unit) {
+private fun PortionSelector(state: RecipeDetailsUiState.Ready, onPortions: (Int) -> Unit, modifier: Modifier = Modifier) {
     val servings = state.servings
+    val configuration = LocalConfiguration.current
+    val format = remember(configuration) { NumberFormat.getNumberInstance() }
     val value = if (servings == null) {
-        val factor = NumberFormat.getNumberInstance().format(state.factor)
-        stringResource(R.string.recipe_portion_multiplier, factor)
+        stringResource(R.string.recipe_portion_multiplier, format.format(state.factor))
     } else {
         pluralStringResource(R.plurals.recipe_portion_count, servings, servings)
     }
+    val compactValue = if (servings == null) "×${format.format(state.factor)}" else format.format(servings)
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val resources = LocalContext.current.resources
+    val measurer = rememberTextMeasurer()
+    val maxUnits = state.recipe.maximumPortionUnits
+    val baseUnits = state.recipe.basePortionUnits
+    val estimated = servings == null
+    val labelWidth = remember(measurer, style, configuration, maxUnits, baseUnits, estimated) {
+        val width = (1..maxUnits).maxOf { units ->
+            val label = if (estimated) {
+                resources.getString(R.string.recipe_portion_multiplier, format.format(units.toDouble() / baseUnits))
+            } else {
+                resources.getQuantityString(R.plurals.recipe_portion_count, units, units)
+            }
+            measurer.measure(label, style = style, maxLines = 1, skipCache = true).size.width
+        }
+        with(density) { width.toDp() }
+    }
     Surface(
+        modifier = modifier,
         shape = RecipeBoxPill,
         color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.84f),
         border = BorderStroke(1.dp, browseRim())
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-                PortionButton(R.string.recipe_decrease_portions, R.string.recipe_minus, state.canDecrease) {
-                    onPortions(-1)
-                }
+            PortionButton(R.string.recipe_decrease_portions, R.string.recipe_minus, state.canDecrease) {
+                onPortions(-1)
+            }
+            BoxWithConstraints(
+                modifier = Modifier.weight(1f, fill = false).width(labelWidth),
+                contentAlignment = Alignment.Center
+            ) {
+                // Choose the format for the whole range so it stays stable as portions change.
+                val compact = constraints.maxWidth < with(density) { labelWidth.roundToPx() }
                 Text(
-                    value,
-                    style = MaterialTheme.typography.labelLarge
+                    text = if (compact) compactValue else value,
+                    modifier = if (compact) {
+                        Modifier.clearAndSetSemantics { contentDescription = value }
+                    } else {
+                        Modifier
+                    },
+                    style = style,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
                 )
-                PortionButton(R.string.recipe_increase_portions, R.string.recipe_plus, state.canIncrease) {
-                    onPortions(1)
-                }
+            }
+            PortionButton(R.string.recipe_increase_portions, R.string.recipe_plus, state.canIncrease) {
+                onPortions(1)
+            }
         }
     }
 }

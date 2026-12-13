@@ -47,7 +47,7 @@ class DataStoreSettingsRepository(
             if (error is IOException) emit(emptyPreferences()) else throw error
         }.map { prefs ->
             CookingNavigationMode.entries.firstOrNull { it.name == prefs[cookingNavigationKey] }
-                ?: CookingNavigationMode.BUTTONS_ONLY
+                ?: CookingNavigationMode.SWIPE
         }.distinctUntilChanged()
 
     override suspend fun setCookingNavigationMode(mode: CookingNavigationMode) {
