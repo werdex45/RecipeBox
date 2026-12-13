@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.werdex.recipebox.R
@@ -180,12 +182,15 @@ private fun RecipeSearchScreen(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.small)
                 ) {
+                    val titleStyle = if (state.mode == SearchMode.Browse) MaterialTheme.typography.displayMedium
+                    else MaterialTheme.typography.headlineMedium
                     Text(
                         stringResource(title),
                         Modifier.weight(1f),
-                        style = if (state.mode == SearchMode.Browse) MaterialTheme.typography.displayMedium
-                        else MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
+                        style = titleStyle,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = titleStyle.fontSize)
                     )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (state.mode == SearchMode.Browse) {

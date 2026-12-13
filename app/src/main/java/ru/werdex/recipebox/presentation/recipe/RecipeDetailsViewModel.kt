@@ -173,5 +173,5 @@ internal class RecipeDetailsViewModel(
 }
 
 private const val PORTIONS_KEY = "recipe_portion_units"
-private val Recipe.basePortionUnits get() = if (servingsEstimated || servings < 1) 2 else servings
-private val Recipe.maximumPortionUnits get() = if (servingsEstimated || servings < 1) 10 else maxOf(99, servings)
+internal val Recipe.basePortionUnits get() = if (servingsEstimated || servings < 1) 2 else servings
+internal val Recipe.maximumPortionUnits get() = if (servingsEstimated || servings < 1) 10 else maxOf(99, servings)
