@@ -1,5 +1,6 @@
 package ru.werdex.recipebox.presentation.startup
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ru.werdex.recipebox.R
 import ru.werdex.recipebox.domain.model.Allergen
 import ru.werdex.recipebox.presentation.labelRes
@@ -119,13 +121,13 @@ internal fun AllergenPicker(
                 if (onSkip != null) {
                     BrowseSecondaryButton(
                         onClick = onSkip,
-                        modifier = Modifier.weight(0.9f),
+                        modifier = Modifier.weight(1f),
                         enabled = !state.isSaving
-                    ) { Text(stringResource(R.string.onboarding_skip)) }
+                    ) { OnboardingActionLabel(stringResource(R.string.onboarding_skip)) }
                 }
                 BrowseButton(
                     onClick = onConfirm,
-                    modifier = Modifier.weight(1.4f),
+                    modifier = Modifier.weight(1f),
                     enabled = !state.isSaving
                 ) {
                     val label = when {
@@ -134,11 +136,23 @@ internal fun AllergenPicker(
                         onSkip == null -> R.string.action_save
                         else -> R.string.action_next
                     }
-                    Text(stringResource(label))
+                    OnboardingActionLabel(stringResource(label))
                 }
             }
         }
     }
+}
+
+@Composable
+private fun OnboardingActionLabel(label: String) {
+    Text(
+        label,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 10.sp,
+            maxFontSize = MaterialTheme.typography.labelLarge.fontSize
+        )
+    )
 }
 
 @PreviewLightDark

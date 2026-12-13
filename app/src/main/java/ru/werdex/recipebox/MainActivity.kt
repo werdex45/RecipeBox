@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
             val mode by remember(settings) { settings.observeThemeMode() }
                 .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
             val cookingNavigation by remember(settings) { settings.observeCookingNavigationMode() }
-                .collectAsStateWithLifecycle(initialValue = CookingNavigationMode.BUTTONS_ONLY)
+                .collectAsStateWithLifecycle(initialValue = CookingNavigationMode.SWIPE)
             val dark = when (mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
