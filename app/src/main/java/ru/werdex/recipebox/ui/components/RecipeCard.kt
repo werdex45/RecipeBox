@@ -85,12 +85,9 @@ internal fun RecipeCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 val time = recipeTimeLabel(recipe.cookingTime, recipe.cookingTimeEstimated)
-                val metadata = if (recipe.servings > 0) {
+                val metadata = if (recipe.servings > 0 && !recipe.servingsEstimated) {
                     val portions = pluralStringResource(R.plurals.recipe_portion_count, recipe.servings, recipe.servings)
-                    val portionLabel = if (recipe.servingsEstimated) {
-                        stringResource(R.string.recipe_servings_estimated, portions)
-                    } else portions
-                    stringResource(R.string.recipe_time_and_servings, time, portionLabel)
+                    stringResource(R.string.recipe_time_and_servings, time, portions)
                 } else time
                 Text(
                     metadata,

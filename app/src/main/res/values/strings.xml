@@ -174,7 +174,6 @@
     <string name="meal_snack">Перекус</string>
     <string name="meal_dessert">Десерт</string>
     <string name="recipe_time_and_servings">%1$s · %2$s</string>
-    <string name="recipe_servings_estimated">≈ %1$s</string>
     <string name="recipe_details">Рецепт</string>
     <string name="recipe_details_loading">Открываем рецепт</string>
     <string name="recipe_details_error">Не удалось открыть рецепт</string>
