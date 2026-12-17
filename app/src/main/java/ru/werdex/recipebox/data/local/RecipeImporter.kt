@@ -11,6 +11,7 @@ import ru.werdex.recipebox.domain.util.roundAmount
 
 import java.io.BufferedInputStream
 import java.util.zip.GZIPInputStream
+import ru.werdex.recipebox.domain.util.stepTimerSeconds
 
 private data class RecipeJson(
     val id: Int?,
@@ -117,6 +118,12 @@ class RecipeImporter(
                     timerSeconds = step.timerSeconds
                 )
             }
+        val additionalTimeSeconds = steps.sumOf { step ->
+            stepTimerSeconds(step.description, step.timerSeconds) ?: 0
+        }
+
+        val totalCookingTime = (json.cookingTime ?: 0) +
+                (additionalTimeSeconds + 59) / 60
         if (ingredients.isEmpty() || steps.isEmpty()) return null
 
         return RecipeEntity(
@@ -125,7 +132,7 @@ class RecipeImporter(
             titleSearch = normalize(title),
             description = capitalizeSentences(json.description.orEmpty()),
             imageUrl = json.imageUrl?.takeIf { it.isNotBlank() },
-            cookingTime = json.cookingTime?.takeIf { it > 0 } ?: 0,
+            cookingTime = totalCookingTime,
             cookingTimeEstimated = json.cookingTimeEstimated == true,
             servings = json.servings ?: 4,
             servingsEstimated = json.servingsEstimated ?: (json.servings == null),
@@ -237,7 +244,7 @@ class RecipeImporter(
 
     private companion object {
         const val ASSET_NAME = "recipes.bin"
-        const val DONE_KEY = "recipes_v6_done"
+        const val DONE_KEY = "recipes_v7_done"
         const val BATCH_SIZE = 500
 
         val SENTENCE_START = Regex("([.!?])(\\s+)(\\p{L})")
