@@ -22,6 +22,7 @@ import ru.werdex.recipebox.domain.model.RecipeFilters
 import ru.werdex.recipebox.domain.model.RecipeIngredient
 import ru.werdex.recipebox.domain.model.RecipeListItem
 import ru.werdex.recipebox.domain.repository.RecipeRepository
+import ru.werdex.recipebox.domain.util.stepTimerSeconds
 
 class RecipeRepositoryImpl(
     private val dao: RecipeDao
@@ -194,7 +195,7 @@ class RecipeRepositoryImpl(
                 CookingStep(
                     number = it.number,
                     description = it.description,
-                    timerSeconds = it.timerSeconds
+                    timerSeconds = stepTimerSeconds(it.description, it.timerSeconds)
                 )
             }
         )
